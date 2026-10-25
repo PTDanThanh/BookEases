@@ -3,24 +3,47 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:research-flow": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/research-participation-flow.test.mjs tests/research-logging.test.mjs",
+    "import:alice": "node scripts/import-alice.mjs",
+    "import:public-books": "node scripts/import-public-books.mjs",
+    "extract:pdf": "node scripts/extract-pdf-text.mjs",
+    "import:muon-kiep-nhan-sinh": "node scripts/import-muon-kiep-nhan-sinh.mjs",
+    "import:thep-da-toi-the-day": "node scripts/import-thep-da-toi-the-day.mjs",
+    "import:co-gai": "node scripts/import-co-gai-den-tu-hom-qua.mjs"
   },
   "dependencies": {
+    "@next/env": "^16.4.0",
+    "axios": "^1.20.0",
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.3",
+    "epub2": "^3.0.2",
+    "exceljs": "^4.4.0",
+    "jose": "^6.2.12",
+    "lucide-react": "^1.49.0",
+    "mongoose": "^9.11.1",
+    "nanoid": "^6.0.2",
     "next": "16.3.5",
+    "page-flip": "^2.0.7",
+    "pdf-parse": "^2.4.5",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "react-pageflip": "^2.0.3",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.0.5"
   }
 }

@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Authentication configuration
+
+Set `MONGODB_URI` and `AUTH_ACCESS_TOKEN_SECRET` in `.env.local`. The access-token secret must be a private random value of at least 32 bytes; use the same value across all application instances. Access tokens last 15 minutes. Rotating refresh tokens are stored as hashes and expire 30 days after sign-in.
+
+## Text-to-speech configuration
+
+The book audio reader uses TTSforFree. Configure `TTSFORFREE_API_KEY` and `TTSFORFREE_VOICE` in `.env.local`. Keep both values server-side; do not prefix them with `NEXT_PUBLIC_`. Restart the development server after changing environment variables. See [docs/text-to-speech.md](./docs/text-to-speech.md) for the request flow, API contracts, and troubleshooting.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
