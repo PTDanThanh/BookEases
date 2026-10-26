@@ -35,7 +35,7 @@ export default function Hero() {
 
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
-              href="/books"
+              href="/warehouse"
               className="rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               Khám phá sách

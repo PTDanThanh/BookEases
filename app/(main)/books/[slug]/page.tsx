@@ -115,15 +115,15 @@ export default async function BookDetailPage({
             </div>
 
             <div>
-              <p className="font-semibold text-emerald-700">
+              {/* <p className="font-semibold text-emerald-700">
                 Thư viện BookEase
-              </p>
+              </p> */}
 
-              <h1 className="mt-3 text-4xl font-bold leading-tight text-slate-900">
+              <h1 className="mt-1 text-xl md:text-4xl font-bold leading-tight text-slate-900">
                 {book.title}
               </h1>
 
-              <p className="mt-4 text-lg text-slate-600">
+              <p className="mt-4 text-[14px] md:text-lg text-slate-600">
                 Tác giả:{" "}
                 <span className="font-semibold text-slate-800">
                   {book.author}
@@ -131,12 +131,12 @@ export default async function BookDetailPage({
               </p>
 
               {book.illustrator && (
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1  text-slate-500">
                   Minh họa: {book.illustrator}
                 </p>
               )}
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-5 text-[10px] md:text-sm flex flex-wrap gap-2">
                 {book.categories.map((category) => (
                   <span
                     key={category}
@@ -149,7 +149,7 @@ export default async function BookDetailPage({
 
               <BookDescription description={book.description} />
 
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500">
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[12px] md:text-sm text-slate-500">
                 <span>
                   Ngôn ngữ:{" "}
                   {book.language === "en" ? "Tiếng Anh" : "Tiếng Việt"}
@@ -176,9 +176,21 @@ export default async function BookDetailPage({
             </div>
           </section>
 
-          <section className="mt-16">
-            <h2 className="text-2xl font-bold text-slate-900">
-              Danh sách chương ({chapters.length} chương )
+          <section className="md:mt-6 mt-4">
+            {/* [SỬA] Tiêu đề danh sách chương có border và bo góc */}
+            <h2
+              className="
+    inline-flex items-center 
+    rounded-4xl
+    border border-white
+    bg-white
+    px-4 py-3
+    text-[18px] font-bold text-slate-900
+    shadow-sm
+    md:text-2xl
+  "
+            >
+              Danh sách chương ({chapters.length} chương)
             </h2>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -205,7 +217,7 @@ export default async function BookDetailPage({
               ))}
             </div>
           </section>
-
+          {/* 
           <footer className="mt-16 border-t border-slate-200 pt-6 text-sm text-slate-500">
             <p>
               Nguồn:{" "}
@@ -230,7 +242,7 @@ export default async function BookDetailPage({
                 Trạng thái bản quyền: {book.copyright?.license}
               </p>
             )}
-          </footer>
+          </footer> */}
         </div>
       </main>
     </VersionedBookDetail>

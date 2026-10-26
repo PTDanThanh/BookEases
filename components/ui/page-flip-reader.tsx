@@ -89,7 +89,7 @@ const HTMLFlipBook = dynamic(() => import("react-pageflip"), {
 // Dùng chung cho vùng đo và nội dung thật.
 const CONTENT_CLASS =
   "be-reading-content min-h-0 overflow-hidden break-words " +
-  "font-serif text-base leading-7 " +
+  "font-sans text-base leading-7 tracking-normal " +
   "[&_p]:mb-3 [&_p:last-child]:mb-0 " +
   "[&_h1]:mb-3 [&_h1]:text-xl [&_h1]:font-bold " +
   "[&_h2]:my-3 [&_h2]:text-lg [&_h2]:font-bold " +
