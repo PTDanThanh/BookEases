@@ -22,7 +22,7 @@ export default function MainLayout({
 
   // [MỚI] Nếu chưa có phân nhóm, sử dụng V1 làm giao diện mặc định.
   // Không thay đổi assignment hay ghi dữ liệu nghiên cứu.
-  const effectiveVersion = version ?? "V1";
+  const effectiveVersion = version ?? "V2";
 
   // [SỬA] Không trả về màn hình trắng khi version === null.
   // Người dùng bình thường vẫn truy cập được BookEase.
