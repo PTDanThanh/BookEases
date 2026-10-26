@@ -129,3 +129,42 @@ export function useStudyVersion() {
 
   return version;
 }
+// [MỚI] Hook xác định phiên bản trước khi hiển thị giao diện
+export function useResolvedStudyVersion() {
+  const [version, setVersion] =
+    useState<StudyVersion | null>(() => readStudyVersion());
+
+  // [MỚI] Chờ xác nhận phiên bản từ server
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    // [GIỮ] Đồng bộ khi assignment thay đổi
+    const update = () => {
+      if (active) {
+        setVersion(readStudyVersion());
+      }
+    };
+
+    window.addEventListener(VERSION_EVENT, update);
+
+    // [MỚI] Đọc phiên nghiên cứu từ cookie HttpOnly qua API
+    void refreshStudyVersion().finally(() => {
+      if (active) {
+        setVersion(readStudyVersion());
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      window.removeEventListener(VERSION_EVENT, update);
+    };
+  }, []);
+
+  return {
+    version: version ?? "V2",
+    loading,
+  };
+}
