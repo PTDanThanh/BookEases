@@ -244,7 +244,7 @@ export function AuthFields({
                                 role="status"
                                 className={`mt-1 text-xs ${guidance.valid
                                     ? "text-emerald-700"
-                                    : "text-slate-600"
+                                    : "text-red-600"
                                     }`}
                             >
                                 {guidance.text}
