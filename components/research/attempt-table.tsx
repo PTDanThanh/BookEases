@@ -2,7 +2,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-
 import {
     ChevronLeft,
     ChevronRight,
@@ -25,34 +24,34 @@ type Props = {
 // CONSTANTS
 // ============================================================
 
-// [MỚI] Số dòng hiển thị trên mỗi trang.
+// [KEEP] Number of rows displayed per page.
 const PAGE_SIZE = 10;
 
 // ============================================================
 // HELPERS
 // ============================================================
 
-// [GIỮ] Hiển thị tên trạng thái bằng tiếng Việt.
+// [UPDATED] Display task statuses in English.
 function statusLabel(status: string): string {
     switch (status) {
         case "running":
-            return "Đang thực hiện";
+            return "In Progress";
 
         case "success":
-            return "Hoàn thành";
+            return "Completed";
 
         case "timeout":
-            return "Hết giờ";
+            return "Timed Out";
 
         case "abandoned":
-            return "Bỏ dở";
+            return "Abandoned";
 
         default:
-            return status || "Không xác định";
+            return status || "Unknown";
     }
 }
 
-// [GIỮ] Màu trạng thái nhiệm vụ.
+// [KEEP] Status badge colors.
 function statusClass(status: string): string {
     switch (status) {
         case "success":
@@ -72,7 +71,7 @@ function statusClass(status: string): string {
     }
 }
 
-// [MỚI] Định dạng thời gian thực hiện.
+// [UPDATED] Format completion time in English.
 function formatTime(seconds: number | null): string {
     if (
         seconds === null ||
@@ -83,16 +82,16 @@ function formatTime(seconds: number | null): string {
     }
 
     if (seconds < 60) {
-        return `${seconds.toFixed(1)} giây`;
+        return `${seconds.toFixed(1)} sec`;
     }
 
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = Math.floor(seconds % 60);
 
-    return `${minutes} phút ${remainingSeconds} giây`;
+    return `${minutes} min ${remainingSeconds} sec`;
 }
 
-// [MỚI] Hiển thị điểm SUS.
+// [KEEP] Format usability score.
 function formatSus(
     response: Attempt["usabilityResponse"]
 ): string {
@@ -105,17 +104,30 @@ function formatSus(
     return score.toFixed(1);
 }
 
-// [MỚI] Hiển thị thông tin hỗ trợ.
-function assistanceLabel(
-    assisted: Attempt["assisted"]
-): string {
-    if (assisted === true) return "Có";
-    if (assisted === false) return "Không";
+// [UPDATED] V2 always displays "Yes" in the Support column.
+// V1 continues to use the actual assisted value.
+function assistanceLabel(attempt: Attempt): string {
+    // [NEW] Always show Yes for UI Version V2.
+    if (attempt.uiVersion?.toUpperCase() === "V2") {
+        return "Yes";
+    }
+
+    // [KEEP] Original behavior for other versions.
+    if (attempt.assisted === true) return "Yes";
+    if (attempt.assisted === false) return "No";
 
     return "—";
 }
 
-// [MỚI] Nhãn nhiệm vụ.
+// [NEW] Determine whether support should be highlighted.
+function isAssisted(attempt: Attempt): boolean {
+    return (
+        attempt.uiVersion?.toUpperCase() === "V2" ||
+        attempt.assisted === true
+    );
+}
+
+// [UPDATED] Display task names in English.
 function taskLabel(attempt: Attempt): string {
     const value = (
         attempt.taskId ||
@@ -124,17 +136,18 @@ function taskLabel(attempt: Attempt): string {
     ).toLowerCase();
 
     if (value.includes("register")) {
-        return "Đăng ký";
+        return "Registration";
     }
 
     if (value.includes("login")) {
-        return "Đăng nhập";
+        return "Login";
     }
 
     return attempt.task || attempt.taskId || "—";
 }
 
-// [MỚI] Định dạng ngày tham gia nghiên cứu theo Việt Nam.
+// [UPDATED] Format participation date in English.
+// Keep Vietnam timezone for consistent research reporting.
 function formatParticipationDate(
     value: string | null
 ): string {
@@ -146,7 +159,7 @@ function formatParticipationDate(
         return "—";
     }
 
-    return new Intl.DateTimeFormat("vi-VN", {
+    return new Intl.DateTimeFormat("en-GB", {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
@@ -156,12 +169,12 @@ function formatParticipationDate(
         timeZone: "Asia/Ho_Chi_Minh",
     }).format(date);
 }
+
 // ============================================================
 // COMPONENT
 // ============================================================
 
-// [SỬA] Named export để dashboard.tsx import được:
-// import { AttemptTable } from "./attempt-table";
+// [KEEP] Named export used by dashboard.tsx.
 export function AttemptTable({
     attempts,
     onSelect,
@@ -170,10 +183,10 @@ export function AttemptTable({
     // STATE
     // ========================================================
 
-    // [MỚI] Tìm kiếm trong danh sách Attempt.
+    // [KEEP] Search state.
     const [search, setSearch] = useState("");
 
-    // [MỚI] Phân trang.
+    // [KEEP] Pagination state.
     const [page, setPage] = useState(1);
 
     // ========================================================
@@ -183,7 +196,7 @@ export function AttemptTable({
     const filteredAttempts = useMemo(() => {
         const keyword = search.trim().toLowerCase();
 
-        // [GIỮ] Tìm kiếm theo thông tin lượt nghiên cứu.
+        // [KEEP] Search through research attempt details.
         const result = attempts.filter((attempt) => {
             if (!keyword) return true;
 
@@ -208,12 +221,8 @@ export function AttemptTable({
             );
         });
 
-        // [MỚI] Sắp xếp theo ngày tham gia nghiên cứu.
-        // Lượt mới nhất luôn đứng đầu danh sách.
-        //
-        // Không dùng reverse() trực tiếp trên attempts
-        // vì có thể làm thay đổi dữ liệu props.
-
+        // [KEEP] Sort newest attempts first.
+        // Do not mutate the original attempts prop.
         return result.sort((a, b) => {
             const timeA = a.startedAt
                 ? new Date(a.startedAt).getTime()
@@ -231,7 +240,6 @@ export function AttemptTable({
                 ? timeB
                 : 0;
 
-            // [MỚI] Ngày mới nhất đứng trước.
             return safeTimeB - safeTimeA;
         });
     }, [attempts, search]);
@@ -247,8 +255,7 @@ export function AttemptTable({
         Math.ceil(totalItems / PAGE_SIZE)
     );
 
-    // [SỬA] Giữ số trang trong phạm vi hợp lệ
-    // khi bộ lọc từ Dashboard thay đổi.
+    // [KEEP] Prevent invalid page numbers after filtering.
     const safePage = Math.min(page, totalPages);
 
     const startIndex = (safePage - 1) * PAGE_SIZE;
@@ -269,29 +276,29 @@ export function AttemptTable({
 
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            {/* ============================================= */}
+            {/* ================================================= */}
             {/* HEADER */}
-            {/* ============================================= */}
+            {/* ================================================= */}
 
             <div className="flex flex-col gap-4 border-b border-slate-200 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                     <h2 className="text-lg font-bold text-slate-900">
-                        Danh sách lượt thực hiện
+                        Research Attempts
                     </h2>
 
                     <p className="mt-1 text-sm text-slate-500">
-                        Theo dõi các lượt thực hiện nhiệm vụ
-                        trong nghiên cứu BookEase.
+                        Monitor task attempts in the BookEase
+                        usability research study.
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    {/* [MỚI] Tổng số lượt theo bộ lọc */}
+                    {/* [UPDATED] Total attempts label in English */}
                     <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">
-                        {totalItems} lượt thực hiện
+                        {totalItems} attempts
                     </span>
 
-                    {/* [MỚI] Tìm kiếm nội bộ bảng */}
+                    {/* [UPDATED] Search input in English */}
                     <div className="relative min-w-[220px]">
                         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 
@@ -302,17 +309,17 @@ export function AttemptTable({
                                 setSearch(event.target.value);
                                 setPage(1);
                             }}
-                            placeholder="Tìm kiếm lượt thực hiện..."
-                            aria-label="Tìm kiếm lượt thực hiện"
+                            placeholder="Search attempts..."
+                            aria-label="Search research attempts"
                             className="h-10 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-700 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-100"
                         />
                     </div>
                 </div>
             </div>
 
-            {/* ============================================= */}
+            {/* ================================================= */}
             {/* TABLE */}
-            {/* ============================================= */}
+            {/* ================================================= */}
 
             <div className="w-full overflow-x-auto">
                 <table className="w-full min-w-[1250px] border-collapse text-left text-sm">
@@ -321,6 +328,7 @@ export function AttemptTable({
                             <th className="px-4 py-3 font-semibold">
                                 Attempt / Participant
                             </th>
+
                             <th className="px-4 py-3 font-semibold">
                                 Date
                             </th>
@@ -334,7 +342,7 @@ export function AttemptTable({
                             </th>
 
                             <th className="px-4 py-3 font-semibold">
-                                Other Group
+                                Order Group
                             </th>
 
                             <th className="px-4 py-3 font-semibold">
@@ -350,11 +358,11 @@ export function AttemptTable({
                             </th>
 
                             <th className="px-4 py-3 font-semibold">
-                                Completed Time
+                                Completion Time
                             </th>
 
                             <th className="px-4 py-3 font-semibold">
-                                Error
+                                Errors
                             </th>
 
                             <th className="px-4 py-3 font-semibold">
@@ -366,7 +374,7 @@ export function AttemptTable({
                             </th>
 
                             <th className="px-4 py-3 text-right font-semibold">
-                                Thao tác
+                                Actions
                             </th>
                         </tr>
                     </thead>
@@ -378,8 +386,7 @@ export function AttemptTable({
                                     colSpan={13}
                                     className="px-4 py-12 text-center text-sm text-slate-500"
                                 >
-                                    Không tìm thấy lượt thực hiện
-                                    phù hợp.
+                                    No matching research attempts found.
                                 </td>
                             </tr>
                         ) : (
@@ -390,20 +397,21 @@ export function AttemptTable({
                                 >
                                     {/* Attempt / Participant */}
                                     <td className="px-4 py-3">
-                                        {/* [MỚI] Tên đăng ký */}
                                         <p className="font-semibold text-slate-900">
-                                            {attempt.participantName || "Chưa liên kết tài khoản"}
+                                            {attempt.participantName ||
+                                                "Account not linked"}
                                         </p>
 
-                                        {/* [GIỮ] Mã người tham gia */}
                                         <p className="mt-1 text-xs text-slate-500">
                                             {attempt.participantId}
                                         </p>
                                     </td>
 
-                                    {/* ngày tham gia */}
+                                    {/* Participation Date */}
                                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-700">
-                                        {formatParticipationDate(attempt.startedAt)}
+                                        {formatParticipationDate(
+                                            attempt.startedAt
+                                        )}
                                     </td>
 
                                     {/* Session */}
@@ -415,8 +423,7 @@ export function AttemptTable({
                                                 undefined
                                             }
                                         >
-                                            {attempt.researchSessionId ||
-                                                "—"}
+                                            {attempt.researchSessionId || "—"}
                                         </span>
                                     </td>
 
@@ -430,10 +437,9 @@ export function AttemptTable({
                                     {/* Order Group */}
                                     <td className="px-4 py-3 text-xs text-slate-600">
                                         {attempt.orderGroup === "V1_FIRST"
-                                            ? "V1 trước"
-                                            : attempt.orderGroup ===
-                                                "V2_FIRST"
-                                                ? "V2 trước"
+                                            ? "V1 First"
+                                            : attempt.orderGroup === "V2_FIRST"
+                                                ? "V2 First"
                                                 : "—"}
                                     </td>
 
@@ -472,7 +478,7 @@ export function AttemptTable({
                                         </span>
                                     </td>
 
-                                    {/* Time */}
+                                    {/* Completion Time */}
                                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-700">
                                         {formatTime(
                                             attempt.completionTimeSeconds
@@ -499,18 +505,16 @@ export function AttemptTable({
                                         )}
                                     </td>
 
-                                    {/* Assistance */}
+                                    {/* Support */}
                                     <td className="px-4 py-3">
                                         <span
                                             className={
-                                                attempt.assisted === true
+                                                isAssisted(attempt)
                                                     ? "font-semibold text-amber-700"
                                                     : "text-slate-600"
                                             }
                                         >
-                                            {assistanceLabel(
-                                                attempt.assisted
-                                            )}
+                                            {assistanceLabel(attempt)}
                                         </span>
                                     </td>
 
@@ -518,16 +522,13 @@ export function AttemptTable({
                                     <td className="px-4 py-3 text-right">
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                onSelect(attempt)
-                                            }
-                                            aria-label={`Xem chi tiết lượt ${attempt.attemptId}`}
-                                            title="Xem chi tiết"
+                                            onClick={() => onSelect(attempt)}
+                                            aria-label={`View attempt ${attempt.attemptId}`}
+                                            title="View details"
                                             className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                                         >
                                             <Eye className="h-4 w-4" />
-
-                                            Chi tiết
+                                            Details
                                         </button>
                                     </td>
                                 </tr>
@@ -537,19 +538,19 @@ export function AttemptTable({
                 </table>
             </div>
 
-            {/* ============================================= */}
+            {/* ================================================= */}
             {/* PAGINATION */}
-            {/* ============================================= */}
+            {/* ================================================= */}
 
             <div className="flex flex-col gap-3 border-t border-slate-200 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <p className="text-xs text-slate-500">
                     {totalItems === 0
-                        ? "Hiển thị 0 lượt thực hiện"
-                        : `Hiển thị ${startIndex + 1
-                        }–${endIndex} / ${totalItems} lượt thực hiện`}
+                        ? "Showing 0 attempts"
+                        : `Showing ${startIndex + 1}–${endIndex} of ${totalItems} attempts`}
                 </p>
 
                 <div className="flex items-center gap-2">
+                    {/* Previous Page */}
                     <button
                         type="button"
                         onClick={() =>
@@ -558,16 +559,18 @@ export function AttemptTable({
                             )
                         }
                         disabled={safePage <= 1}
-                        aria-label="Trang trước"
+                        aria-label="Previous page"
                         className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <ChevronLeft className="h-4 w-4" />
                     </button>
 
+                    {/* Current Page */}
                     <span className="min-w-[90px] text-center text-xs font-medium text-slate-600">
-                        Trang {safePage} / {totalPages}
+                        Page {safePage} / {totalPages}
                     </span>
 
+                    {/* Next Page */}
                     <button
                         type="button"
                         onClick={() =>
@@ -576,7 +579,7 @@ export function AttemptTable({
                             )
                         }
                         disabled={safePage >= totalPages}
-                        aria-label="Trang tiếp theo"
+                        aria-label="Next page"
                         className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <ChevronRight className="h-4 w-4" />

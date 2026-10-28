@@ -82,9 +82,9 @@ function assistanceValue(
 function taskLabel(task: string) {
     switch (task) {
         case "register":
-            return "Đăng ký";
+            return "Register";
         case "login":
-            return "Đăng nhập";
+            return "Login";
         default:
             return task || "—";
     }
@@ -161,7 +161,7 @@ export function AttemptReview({
     //     setMessageType(null);
     //     setTab("events");
     // }, [selected.attemptId]);
-    
+
 
     const isChanged = assisted !== savedAssisted;
 
@@ -203,8 +203,8 @@ export function AttemptReview({
         } catch (error) {
             const errorMessage = axios.isAxiosError(error)
                 ? error.response?.data?.message ||
-                "Thao tác không thành công."
-                : "Thao tác không thành công.";
+                "The operation was unsuccessful."
+                : "The operation was unsuccessful.";
 
             setLocalMessage(errorMessage);
             setMessageType("error");
@@ -232,7 +232,8 @@ export function AttemptReview({
 
             // [MỚI] Đồng bộ giá trị đã lưu thành công.
             setSavedAssisted(assisted);
-        }, "Đã lưu thông tin hỗ trợ.");
+        },
+            "Support information has been saved.");
     }
 
     // ========================================================
@@ -260,7 +261,7 @@ export function AttemptReview({
                     code: codes[type],
                 });
             },
-            "Đã ghi nhận sự kiện."
+            "Event recorded."
         );
     }
 
@@ -303,7 +304,7 @@ export function AttemptReview({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            Chi tiết lượt thực hiện
+                            Execution details
                         </p>
 
                         <h3 className="mt-1 break-all font-mono text-sm font-semibold text-slate-900 sm:text-base">
@@ -325,29 +326,29 @@ export function AttemptReview({
 
                 <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                     <Info
-                        label="Người tham gia"
+                        label="Participant"
                         value={selected.participantId || "—"}
                     />
 
                     <Info
-                        label="Phiên nghiên cứu"
+                        label="Research session"
                         value={
                             selected.researchSessionId || "—"
                         }
                     />
 
                     <Info
-                        label="Phiên bản giao diện"
+                        label="Interface version"
                         value={selected.uiVersion || "—"}
                     />
 
                     <Info
-                        label="Nhóm thứ tự"
+                        label="Ordered group"
                         value={selected.orderGroup || "—"}
                     />
 
                     <Info
-                        label="Bộ nhiệm vụ"
+                        label="Set of tasks"
                         value={
                             selected.taskSet
                                 ? `Set ${selected.taskSet}`
@@ -356,29 +357,29 @@ export function AttemptReview({
                     />
 
                     <Info
-                        label="Tác vụ"
+                        label="Task"
                         value={taskLabel(selected.task)}
                     />
 
                     <Info
-                        label="Mã nhiệm vụ"
+                        label="Task code"
                         value={selected.taskId || "—"}
                     />
 
                     <Info
-                        label="Thời gian hoàn thành"
+                        label="Completion time"
                         value={formatSeconds(
                             selected.completionTimeSeconds
                         )}
                     />
 
                     <Info
-                        label="Số lỗi"
+                        label="Number of errors"
                         value={errorCount}
                     />
 
                     <Info
-                        label="Số sự kiện"
+                        label="Number of events"
                         value={
                             selected.eventCount ??
                             events.length
@@ -386,13 +387,13 @@ export function AttemptReview({
                     />
 
                     <Info
-                        label="Hỗ trợ"
+                        label="Assistance"
                         value={
                             selected.assisted === true
-                                ? "Có hỗ trợ"
+                                ? "Assisted"
                                 : selected.assisted === false
-                                    ? "Không hỗ trợ"
-                                    : "Chưa ghi nhận"
+                                    ? "Not assisted"
+                                    : "Not recorded"
                         }
                     />
 
@@ -421,7 +422,7 @@ export function AttemptReview({
                         <HelpCircle className="h-4 w-4 text-slate-500" />
 
                         <h4 className="text-sm font-semibold">
-                            Thông tin hỗ trợ
+                            Support information
                         </h4>
                     </div>
 
@@ -445,15 +446,15 @@ export function AttemptReview({
                             className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:opacity-50"
                         >
                             <option value="">
-                                Chưa ghi nhận
+                                Not recorded
                             </option>
 
                             <option value="yes">
-                                Có hỗ trợ
+                                Support required
                             </option>
 
                             <option value="no">
-                                Không cần hỗ trợ
+                                Not support required
                             </option>
                         </select>
 
@@ -466,7 +467,7 @@ export function AttemptReview({
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <Save className="h-4 w-4" />
-                            Lưu hỗ trợ
+                            Support save
                         </button>
                     </div>
                 </div>
@@ -477,13 +478,13 @@ export function AttemptReview({
                         <MousePointerClick className="h-4 w-4 text-slate-500" />
 
                         <h4 className="text-sm font-semibold">
-                            Ghi nhận quan sát
+                            Log observations
                         </h4>
                     </div>
 
                     <p className="mb-3 text-xs text-slate-500">
-                        Ghi nhận các thao tác quan sát được
-                        trong quá trình thực hiện nhiệm vụ.
+                        Record observations made during
+                        the execution of the task.
                     </p>
 
                     <div className="flex flex-wrap gap-2">
@@ -495,7 +496,7 @@ export function AttemptReview({
                             }
                             className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-40"
                         >
-                            Sai thao tác
+                            Incorrect action
                         </button>
 
                         <button
@@ -507,7 +508,7 @@ export function AttemptReview({
                             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40"
                         >
                             <ArrowLeft className="h-3.5 w-3.5" />
-                            Quay lại
+                            Back
                         </button>
 
                         <button
@@ -518,7 +519,7 @@ export function AttemptReview({
                             }
                             className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-40"
                         >
-                            Moderator hỗ trợ
+                            Moderator support
                         </button>
                     </div>
                 </div>
@@ -532,8 +533,8 @@ export function AttemptReview({
                 <div
                     role="status"
                     className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${messageType === "success"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                            : "border-rose-200 bg-rose-50 text-rose-800"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-rose-200 bg-rose-50 text-rose-800"
                         }`}
                 >
                     {messageType === "success" ? (
@@ -564,8 +565,8 @@ export function AttemptReview({
                             aria-selected={tab === item.id}
                             onClick={() => setTab(item.id)}
                             className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${tab === item.id
-                                    ? "bg-slate-900 text-white"
-                                    : "text-slate-600 hover:bg-slate-100"
+                                ? "bg-slate-900 text-white"
+                                : "text-slate-600 hover:bg-slate-100"
                                 }`}
                         >
                             {item.label}
@@ -680,7 +681,7 @@ export function AttemptReview({
                             <div className="space-y-4">
                                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                                     <p className="text-xs font-medium text-emerald-700">
-                                        Điểm SUS
+                                        SUS Score
                                     </p>
 
                                     <p className="mt-1 text-3xl font-bold tabular-nums text-emerald-800">
@@ -694,7 +695,7 @@ export function AttemptReview({
                                     </p>
 
                                     <p className="mt-1 text-xs text-emerald-700">
-                                        Gửi lúc:{" "}
+                                        Sent at:{" "}
                                         {formatDate(
                                             selected
                                                 .usabilityResponse
@@ -711,7 +712,8 @@ export function AttemptReview({
                                                 className="rounded-lg border border-slate-200 p-3 text-center"
                                             >
                                                 <p className="text-xs text-slate-500">
-                                                    Câu {index + 1}
+
+                                                    Sentence {index + 1}
                                                 </p>
 
                                                 <p className="mt-1 text-lg font-semibold tabular-nums">
@@ -724,7 +726,7 @@ export function AttemptReview({
                             </div>
                         ) : (
                             <p className="text-sm text-slate-500">
-                                Lượt này chưa có phản hồi SUS.
+                              There is no SUS response for this round yet.
                             </p>
                         ))}
                 </div>

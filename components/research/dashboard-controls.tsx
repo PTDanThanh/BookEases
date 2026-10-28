@@ -100,16 +100,16 @@ export function DashboardControls({
                             Research dashboard
                         </p>
                         <h1 className="mt-2 text-2xl font-bold text-slate-900">
-                            Theo dõi trải nghiệm BookEase
+                            Track the BookEase experience
                         </h1>
                         <p className="mt-1 text-sm text-slate-600">
-                            Phân tích lượt thực hiện theo phiên bản giao diện.
+                            Analyze user actions by interface version.
                         </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
                         <label className="flex items-center gap-2 text-sm text-slate-700">
-                            <span>Nhóm mẫu</span>
+                            <span>Sample group</span>
                             <select
                                 value={cohort}
                                 onChange={(event) => {
@@ -123,8 +123,8 @@ export function DashboardControls({
 
                                 className="rounded-lg border border-slate-300 px-3 py-2"
                             >
-                                <option value="pilot">Mẫu thử</option>
-                                <option value="main">Mẫu thật</option>
+                                <option value="pilot">Test sample</option>
+                                <option value="main">Real sample</option>
                             </select>
                         </label>
                         {/* 
@@ -161,7 +161,7 @@ export function DashboardControls({
                                     : "border-transparent text-slate-500 hover:text-slate-900"
                                     }`}
                             >
-                                {version ? `Phiên bản ${version}` : "Cả V1 và V2"}
+                                {version ? `Set ${version}` : "Both V1 and V2"}
                             </button>
                         ))}
                     </div>
@@ -201,24 +201,24 @@ export function DashboardControls({
 
                 <div className="p-4">
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-                        <label className="text-sm text-slate-700">Nhóm thứ tự
+                        <label className="text-sm text-slate-700">Order group
                             <select className={inputClass} value={filters.orderGroup} onChange={e => updateFilter("orderGroup", e.target.value)} disabled={busy}>
-                                <option value="">Tất cả nhóm</option>
-                                <option value="V1_FIRST">V1 trước</option>
-                                <option value="V2_FIRST">V2 trước</option>
+                                <option value="">All gruop</option>
+                                <option value="V1_FIRST">V1 First</option>
+                                <option value="V2_FIRST">V2 First</option>
                             </select>
                         </label>
-                        <label className="text-sm text-slate-700">Bộ nhiệm vụ
+                        <label className="text-sm text-slate-700">Task set
                             <select className={inputClass} value={filters.taskSet} onChange={e => updateFilter("taskSet", e.target.value)} disabled={busy}>
-                                <option value="">Cả A và B</option>
+                                <option value="">Both A and B</option>
                                 <option value="A">Set A</option>
                                 <option value="B">Set B</option>
                             </select>
                         </label>
-                        <label className="text-sm text-slate-700">Mã người tham gia
+                        <label className="text-sm text-slate-700">Participant code
                             <input className={inputClass} value={filters.participantId} onChange={e => updateFilter("participantId", e.target.value)} placeholder="Ví dụ P-XXXXXX" disabled={busy} />
                         </label>
-                        <label className="text-sm text-slate-700">Mã phiên
+                        <label className="text-sm text-slate-700">Session code
                             <input className={inputClass} value={filters.researchSessionId} onChange={e => updateFilter("researchSessionId", e.target.value)} placeholder="Ví dụ S-XXXXXX" disabled={busy} />
                         </label>
                     </div>
@@ -283,12 +283,12 @@ export function DashboardControls({
                                 }
                                 className={inputClass}
                             >
-                                <option value="">Tất cả tác vụ</option>
+                                <option value="">All</option>
                                 <option value="register">Register</option>
                                 <option value="login">Login</option>
-                                <option value="preferences">Chọn sở thích</option>
-                                <option value="search_filter_save">Tìm/lọc/lưu sách</option>
-                                <option value="reading_goal">Mục tiêu đọc</option>
+                                <option value="preferences">Select preferences</option>
+                                <option value="search_filter_save">Search/filter/save books</option>
+                                <option value="reading_goal">Reading goal</option>
                             </select>
                         </label>
                     </div>

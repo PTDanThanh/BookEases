@@ -592,7 +592,7 @@ export function ResearchDashboard() {
                                     }`}
                             >
                                 <BarChart3 className="h-4 w-4" />
-                                Tổng quan
+                                Overview
                             </button>
 
                             <button
@@ -610,7 +610,7 @@ export function ResearchDashboard() {
                                     }`}
                             >
                                 <ClipboardList className="h-4 w-4" />
-                                Danh sách lượt
+                               Turn list
 
                                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                                     {report.attempts.length}

@@ -163,12 +163,12 @@ export function AttemptDetailModal({
               id="attempt-detail-modal-title"
               className="text-base font-bold text-slate-900 sm:text-lg"
             >
-              Chi tiết lượt thực hiện
+              Attempt Details
             </h2>
 
             <p className="mt-1 text-xs text-slate-500">
-              Thông tin nhiệm vụ, sự kiện, lỗi,
-              hỗ trợ và kết quả SUS.
+              Information on tasks, events, errors,
+              support, and SUS results.
             </p>
           </div>
 
@@ -234,7 +234,7 @@ export function AttemptDetailModal({
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6">
           <p className="text-xs text-slate-500">
-            Nhấn Esc để đóng
+            Press Esc to close
           </p>
 
           <button
@@ -260,7 +260,7 @@ export function AttemptDetailModal({
                             focus-visible:ring-slate-400
                         "
           >
-            Đóng
+            Close
           </button>
         </footer>
       </div>
