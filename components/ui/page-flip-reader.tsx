@@ -89,7 +89,7 @@ const HTMLFlipBook = dynamic(() => import("react-pageflip"), {
 // Dùng chung cho vùng đo và nội dung thật.
 const CONTENT_CLASS =
   "be-reading-content min-h-0 overflow-hidden break-words " +
-  "font-sans text-base leading-7 tracking-normal " +
+  "font-sans tracking-normal " +
   "[&_p]:mb-3 [&_p:last-child]:mb-0 " +
   "[&_h1]:mb-3 [&_h1]:text-xl [&_h1]:font-bold " +
   "[&_h2]:my-3 [&_h2]:text-lg [&_h2]:font-bold " +
@@ -111,9 +111,15 @@ function contentHeight(geometry: Geometry) {
   return geometry.height - 134;
 }
 
-function contentStyle(geometry: Geometry): CSSProperties {
+// [SỬA] Áp dụng cùng cỡ chữ cho vùng đo và trang thật.
+function contentStyle(
+  geometry: Geometry,
+  fontSize: number
+): CSSProperties {
   return {
     "--reader-content-height": `${contentHeight(geometry)}px`,
+    fontSize: `${fontSize}px`,
+    lineHeight: 1.75,
   } as CSSProperties;
 }
 
@@ -269,8 +275,13 @@ function paginateHTML(
 
 const Paper = forwardRef<
   HTMLDivElement,
-  { page: ReadingPage; geometry: Geometry; bookTitle: string }
->(({ page, geometry, bookTitle }, ref) => (
+  {
+    page: ReadingPage;
+    geometry: Geometry;
+    bookTitle: string;
+    fontSize: number;
+  }
+>(({ page, geometry, bookTitle, fontSize }, ref) => (
   <div
     ref={ref}
     data-density="soft"
@@ -294,7 +305,7 @@ const Paper = forwardRef<
 
       <div
         className={CONTENT_CLASS}
-        style={contentStyle(geometry)}
+        style={contentStyle(geometry, fontSize)}
         dangerouslySetInnerHTML={{ __html: page.html }}
       />
 
@@ -366,6 +377,18 @@ export default function PageFlipReader({
   const [geometry, setGeometry] = useState<Geometry | null>(null);
   const [prepared, setPrepared] = useState<PreparedBook | null>(null);
   const [activePage, setActivePage] = useState(0);
+
+  //kích thước chữ trong trang 
+  const [fontSize, setFontSize] = useState(16);
+
+  const decreaseFontSize = () => {
+    setFontSize((current) => Math.max(14, current - 2));
+  };
+
+  const increaseFontSize = () => {
+    setFontSize((current) => Math.min(24, current + 2));
+  };
+
   const [error, setError] = useState("");
 
   const host = useRef<HTMLDivElement>(null);
@@ -391,7 +414,8 @@ export default function PageFlipReader({
     page: initialPage,
   });
 
-  // Đo khoảng trống thực tế còn lại trong màn hình.
+
+  // [SỬA] Đo kích thước trang sách dựa trên vùng chứa sử dụng dvh.
   useEffect(() => {
     const element = host.current;
     if (!element) return;
@@ -399,54 +423,58 @@ export default function PageFlipReader({
     let frame = 0;
 
     function updateSize() {
-      if (!element) return;
+      // [SỬA] Kiểm tra element trước khi sử dụng.
+      const currentElement = host.current;
+      if (!currentElement) return;
 
-      const bounds = element.getBoundingClientRect();
+      const bounds = currentElement.getBoundingClientRect();
 
-      const viewportHeight =
-        window.visualViewport?.height ?? window.innerHeight;
-
-      // Chừa chỗ cho dòng trạng thái và khoảng cách cuối màn hình.
-      const availableHeight = viewportHeight - bounds.top - 40;
-
-      const spread =
-        window.innerWidth >= 1100 && bounds.width >= 700;
-
-      const columns = spread ? 2 : 1;
-      const isMobile = window.innerWidth < 640;
-      const maxPageHeight = isMobile
-        ? Math.min(
-          viewportHeight * 0.92,
-          Math.max(availableHeight * 0.92, viewportHeight * 0.78),
-        )
-        : Math.min(availableHeight * 0.92, viewportHeight * 0.9);
-
-      const width = Math.floor(
-        Math.min(
-          bounds.width / columns,
-          maxPageHeight * 0.78,
-          expanded ? 800 : 660,
-        ),
+      const availableHeight = Math.max(
+        0,
+        currentElement.clientHeight
       );
 
-      const height = Math.floor(width / 0.78);
+      const spread =
+        window.innerWidth >= 1100 &&
+        bounds.width >= 700;
 
-      if (width <= 0 || height <= 150) {
-        setError("Không đủ chiều cao để hiển thị trang sách.");
+      const columns = spread ? 2 : 1;
+
+      // Giữ tỷ lệ trang sách 0.78.
+      const pageWidth = Math.floor(
+        Math.min(
+          bounds.width / columns,
+          availableHeight * 0.78,
+          expanded ? 800 : 660
+        )
+      );
+
+      const pageHeight = Math.floor(
+        pageWidth / 0.78
+      );
+
+      if (pageWidth <= 0 || pageHeight <= 150) {
+        setError(
+          "Không đủ chiều cao để hiển thị trang sách."
+        );
         setGeometry(null);
         return;
       }
 
       setGeometry((previous) => {
         if (
-          previous?.width === width &&
-          previous.height === height &&
+          previous?.width === pageWidth &&
+          previous.height === pageHeight &&
           previous.spread === spread
         ) {
           return previous;
         }
 
-        return { width, height, spread };
+        return {
+          width: pageWidth,
+          height: pageHeight,
+          spread,
+        };
       });
     }
 
@@ -459,17 +487,27 @@ export default function PageFlipReader({
 
     observer.observe(element);
     window.addEventListener("resize", scheduleUpdate);
-    window.visualViewport?.addEventListener("resize", scheduleUpdate);
+    window.visualViewport?.addEventListener(
+      "resize",
+      scheduleUpdate
+    );
 
     scheduleUpdate();
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("resize", scheduleUpdate);
-      window.visualViewport?.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener(
+        "resize",
+        scheduleUpdate
+      );
+      window.visualViewport?.removeEventListener(
+        "resize",
+        scheduleUpdate
+      );
     };
   }, [expanded]);
+
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -656,24 +694,34 @@ export default function PageFlipReader({
     return () => window.removeEventListener("popstate", restorePage);
   }, [prepared, bookHref]);
 
+  // [SỬA] Điều khiển lật trang trước và trang tiếp theo.
   function flip(direction: "next" | "previous") {
     const book = engine.current;
 
-    if (!book || !["read", "fold_corner"].includes(book.getState())) {
-      return;
-    }
+    if (!book) return;
+
+    // Không gửi lệnh mới khi trang đang lật.
+    if (book.getState() === "flipping") return;
+
+    const currentIndex = book.getCurrentPageIndex();
+    const step = book.getOrientation() === "landscape" ? 2 : 1;
+    const lastIndex = book.getPageCount() - 1;
+
+    if (direction === "previous" && currentIndex <= 0) return;
+    if (direction === "next" && currentIndex >= lastIndex) return;
 
     if (reducedMotion.current) {
-      const step = book.getOrientation() === "landscape" ? 2 : 1;
-
-      const target =
-        book.getCurrentPageIndex() +
+      const target = currentIndex +
         (direction === "next" ? step : -step);
 
       book.turnToPage(
-        Math.min(Math.max(target, 0), book.getPageCount() - 1),
+        Math.min(Math.max(target, 0), lastIndex)
       );
-    } else if (direction === "next") {
+
+      return;
+    }
+
+    if (direction === "next") {
       book.flipNext("top");
     } else {
       book.flipPrev("top");
@@ -725,7 +773,7 @@ export default function PageFlipReader({
           aria-hidden="true"
           className={CONTENT_CLASS}
           style={{
-            ...contentStyle(geometry),
+            ...contentStyle(geometry, fontSize),
             position: "fixed",
             left: -10000,
             top: 0,
@@ -741,7 +789,15 @@ export default function PageFlipReader({
         ref={host}
         tabIndex={0}
         aria-describedby="flip-help"
-        className="relative mx-auto w-full touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
+        className="
+    relative mx-auto flex w-full
+    h-[calc(85dvh-160px)]
+    min-h-0 items-center justify-center
+    touch-pan-y
+    focus-visible:outline-2
+    focus-visible:outline-offset-4
+    focus-visible:outline-emerald-700
+  "
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
 
@@ -859,7 +915,7 @@ export default function PageFlipReader({
             useMouseEvents
             swipeDistance={50}
             showPageCorners
-            disableFlipByClick
+            disableFlipByClick={false}
             renderOnlyPageLengthChange={false}
             className="mx-auto shadow-[0_12px_35px_rgba(66,51,25,0.2)]"
             style={{ margin: "0 auto" }}
@@ -913,6 +969,7 @@ export default function PageFlipReader({
                 page={page}
                 geometry={prepared.geometry}
                 bookTitle={title}
+                fontSize={fontSize}
               />
             ))}
 
@@ -960,7 +1017,34 @@ export default function PageFlipReader({
             <span className="hidden sm:inline">Trang trước</span>
           </button>
 
+          {/* [MỚI] Điều chỉnh kích thước chữ */}
+          <div className="flex items-center gap-2 rounded-full border border-[#ded7c7] bg-[#fffdf5] px-2 py-1 shadow-sm">
+            <button
+              type="button"
+              onClick={decreaseFontSize}
+              disabled={fontSize <= 14}
+              aria-label="Thu nhỏ chữ"
+              title="Thu nhỏ chữ"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-emerald-900 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              A−
+            </button>
 
+            <span className="min-w-10 text-center text-xs font-semibold tabular-nums text-slate-700">
+              {fontSize}px
+            </span>
+
+            <button
+              type="button"
+              onClick={increaseFontSize}
+              disabled={fontSize >= 24}
+              aria-label="Phóng to chữ"
+              title="Phóng to chữ"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-emerald-900 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              A+
+            </button>
+          </div>
 
           <button
             type="button"
