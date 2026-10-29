@@ -37,11 +37,18 @@ export function readPendingUsabilitySurvey(): PendingUsabilitySurvey | null {
         !/^[a-f0-9]{24}$/i.test(pending.capability.attemptId) ||
         typeof pending.capability.token !== "string" ||
         (pending.uiVersion !== "V1" && pending.uiVersion !== "V2") ||
+        // [SỬA] Cho phép lưu tạm khảo sát chưa hoàn thành.
+        // Chỉ giới hạn tối đa 10 câu SUS.
+        // API vẫn yêu cầu đúng 10 câu khi gửi chính thức.
         (pending.answers !== undefined &&
-            (pending.answers.length !== 10 ||
+            (!Array.isArray(pending.answers) ||
+                pending.answers.length > 10 ||
                 pending.answers.some(
                     (answer) =>
-                        !Number.isInteger(answer) || answer < 1 || answer > 5,
+                        answer !== 0 &&
+                        (!Number.isInteger(answer) ||
+                            answer < 1 ||
+                            answer > 5),
                 ))) ||
         (pending.trigger !== undefined &&
             !["reading", "favorites", "active_2m"].includes(pending.trigger))

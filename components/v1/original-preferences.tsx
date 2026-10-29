@@ -136,16 +136,26 @@ export default function PreferencesPage() {
                         return (
                             <label
                                 key={category}
-                                className="flex cursor-pointer items-center gap-3 rounded-xl  p-4 transition"
-
+                                className={`
+                flex cursor-pointer items-center gap-3
+                rounded-xl border p-4 transition-all duration-200
+                ${checked
+                                        ? "border-emerald-500 bg-emerald-50"
+                                        : "border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/50"
+                                    }
+            `}
                             >
                                 <input
                                     type="checkbox"
                                     checked={checked}
                                     onChange={() => toggleCategory(category)}
-                                    className="size-4 accent-emerald-700"
+                                    className="size-4 shrink-0 accent-emerald-700"
                                 />
-                                <span>{category}</span>
+
+                                {/* [SỬA] Đặt màu chữ rõ ràng */}
+                                <span className="text-sm font-medium text-slate-800">
+                                    {category}
+                                </span>
                             </label>
                         );
                     })}

@@ -43,6 +43,16 @@ export async function GET(request: Request) {
                     effectiveStatus(attempt, now) === values.status
             )
             : attempts;
+        // [DEBUG] Kiểm tra dữ liệu nhóm tuổi trước khi xuất Excel.
+        console.log(
+            "[Excel] Age Group:",
+            filteredAttempts.slice(0, 5).map((attempt) => ({
+                participantId: attempt.participantId,
+                uiVersion: attempt.uiVersion,
+                ageGroup: attempt.usabilityResponse?.ageGroup,
+                hasSurvey: Boolean(attempt.usabilityResponse),
+            }))
+        );
 
         // 5. Tạo file Excel từ dữ liệu thật
         const buffer = await buildResearchExcel(

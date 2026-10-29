@@ -12,19 +12,21 @@ export async function buildResearchExcel(
 ): Promise<Uint8Array> {
   const workbook = new ExcelJS.Workbook();
 
+  // [GIỮ] Thông tin file Excel.
   workbook.creator = "BookEase Research";
   workbook.created = new Date();
 
   const worksheet = workbook.addWorksheet("Research Logs");
 
-  // 24 cột giống CSV
+  // [SỬA] Chỉ thêm tiêu đề một lần.
+  // HEADERS đã bao gồm cột Age Group trong export.ts.
   worksheet.addRow(HEADERS);
 
+  // [GIỮ] Sử dụng dữ liệu chung với CSV.
   const rows = buildResearchRows(attempts);
 
+  // [SỬA] Ghi dữ liệu thực tế, không ghi lại HEADERS.
   for (const row of rows) {
-    // Ép thành chuỗi để giữ nguyên ID,
-    // ngày UTC và dữ liệu JSON.
     worksheet.addRow(
       row.map((value) =>
         value == null ? "" : String(value)
@@ -32,14 +34,17 @@ export async function buildResearchExcel(
     );
   }
 
-  // Định dạng cột
+  // [GIỮ] Định dạng cột.
   worksheet.columns.forEach((column, index) => {
+    // Hai cột JSON cần rộng hơn.
     column.width =
       index === 22 || index === 23 ? 50 : 24;
+
+    // Giữ nguyên ID và dữ liệu dạng chuỗi.
     column.numFmt = "@";
   });
 
-  // Định dạng tiêu đề
+  // [GIỮ] Định dạng tiêu đề.
   const headerRow = worksheet.getRow(1);
 
   headerRow.font = {
@@ -60,7 +65,7 @@ export async function buildResearchExcel(
 
   headerRow.height = 32;
 
-  // Cố định dòng tiêu đề
+  // [GIỮ] Cố định dòng tiêu đề.
   worksheet.views = [
     {
       state: "frozen",
@@ -68,12 +73,20 @@ export async function buildResearchExcel(
     },
   ];
 
-  // Bộ lọc 24 cột: A đến X
+  // [SỬA] Bộ lọc tự động theo số cột thực tế.
+  // Khi thêm cột mới sẽ không phải sửa A1:X1.
   worksheet.autoFilter = {
-    from: "A1",
-    to: "X1",
+    from: {
+      row: 1,
+      column: 1,
+    },
+    to: {
+      row: 1,
+      column: HEADERS.length,
+    },
   };
 
+  // [GIỮ] Tạo buffer Excel.
   const buffer = await workbook.xlsx.writeBuffer();
 
   return new Uint8Array(buffer);

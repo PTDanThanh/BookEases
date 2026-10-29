@@ -41,29 +41,73 @@ function escapeHtml(value) {
         .replaceAll("'", "&#039;");
 }
 
+
 function cleanText(value) {
     return value
+        // [MỚI] Chuẩn hóa BOM và ký tự xuống dòng.
+        .replace(/^\uFEFF/, "")
+        .replace(/\r\n?/g, "\n")
+
+        // [GIỮ] Xóa đường link.
         .replace(/https?:\/\/\S+/gi, "")
         .replace(/www\.\S+/gi, "")
-        .replace(/-\n(?=\p{Ll})/gu, "")
+
+        // [SỬA] Chỉ nối từ bị ngắt bởi dấu gạch ngang
+        // khi dấu "-" nằm sát hai phần của từ.
+        .replace(/(\p{L})-\n(?=\p{Ll})/gu, "$1")
+
+        // [MỚI] Chuẩn hóa dấu thoại ở đầu dòng.
+        // Ví dụ: "- Xin chào" thành "— Xin chào".
+        .replace(/^[ \t]*[-–—][ \t]+/gm, "— ")
+
+        // [MỚI] Nhận diện dấu thoại nằm giữa dòng
+        // khi phía trước có khoảng trắng và phía sau có chữ.
+        // Không tác động vào dấu gạch nối trong từ.
+        .replace(/[ \t]+[-–—][ \t]+(?=\p{L})/gu, "\n\n— ")
+
+        // [MỚI] Tạo đoạn riêng cho dấu thoại đầu dòng.
+        .replace(/\n[ \t]*(—[ \t]+)/g, "\n\n$1")
+
+        // [GIỮ] Xóa khoảng trắng cuối dòng.
         .replace(/[ \t]+\n/g, "\n")
+
+        // [GIỮ] Giới hạn số dòng trống liên tiếp.
         .replace(/\n{3,}/g, "\n\n")
+
         .trim();
 }
 
+
 function contentToHtml(value) {
-    return value
+    // [MỚI] Bảo đảm mỗi lời thoại bắt đầu bằng dấu —
+    // được tách thành một đoạn độc lập.
+    const normalized = value
+        .replace(/(^|\n)[ \t]*[-–—][ \t]+/g, "$1— ")
+        .replace(/\n(?=— )/g, "\n\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+    return normalized
+        // [GIỮ] Dòng trống phân chia các đoạn văn.
         .split(/\n{2,}/)
+
+        // [GIỮ] Nối các dòng xuống hàng thông thường
+        // trong cùng một đoạn.
         .map((paragraph) =>
             paragraph
                 .replace(/\n+/g, " ")
-                .replace(/\s+/g, " ")
+                .replace(/[ \t]+/g, " ")
                 .trim()
         )
+
         .filter(Boolean)
+
+        // [GIỮ] Escape HTML để tránh chèn mã không an toàn.
         .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
+
         .join("\n");
 }
+
 
 // Cấu hình danh sách các chương thuộc Phần 1 dựa theo tác phẩm gốc
 const chapterConfigs = {

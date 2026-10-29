@@ -95,21 +95,16 @@ function contentToHtml(value) {
     .join("\n");
 }
 
+
 function splitIntoChapters(text) {
-  /*
-   * Nhận diện các tiêu đề:
-   *
-   * CHƯƠNG 1
-   * Chương 2
-   * chương 10
-   */
+  // [GIỮ] Nhận diện các chương từ CHƯƠNG 1 đến CHƯƠNG 10.
   const headingPattern = /^CHƯƠNG\s+(\d+)\s*$/gimu;
   const matches = [...text.matchAll(headingPattern)];
 
   if (matches.length !== 10) {
     throw new Error(
       `Dự kiến 10 chương nhưng chỉ nhận diện được ${matches.length}. ` +
-      "Hãy kiểm tra các tiêu đề CHƯƠNG 1 đến CHƯƠNG 10 trong file TXT.",
+      "Hãy kiểm tra tiêu đề trong file TXT.",
     );
   }
 
@@ -117,28 +112,52 @@ function splitIntoChapters(text) {
     const chapterNumber = Number(match[1]);
     const nextMatch = matches[index + 1];
 
-    // Nội dung bắt đầu ngay sau tiêu đề chương.
     const start = match.index + match[0].length;
-
-    // Kết thúc ngay trước tiêu đề chương tiếp theo.
     const end = nextMatch ? nextMatch.index : text.length;
 
-    const chapterContent = text.slice(start, end).trim();
+    let chapterContent = text.slice(start, end).trim();
 
     if (!chapterContent) {
-      throw new Error(`Chương ${chapterNumber} không có nội dung.`);
+      throw new Error(
+        `Chương ${chapterNumber} không có nội dung.`,
+      );
     }
 
-    const title = `Chương ${chapterNumber}`;
+    // [GIỮ] Tên chương mặc định.
+    let title = `Chương ${chapterNumber}`;
+
+    // [MỚI] Tìm tiêu đề nằm ngay sau dòng CHƯƠNG.
+    // Chỉ nhận khi tiêu đề được đánh dấu rõ bằng "Tên chương:".
+    // Tránh nhầm câu đầu tiên của nội dung thành tiêu đề.
+    const titleMatch = chapterContent.match(
+      /^Tên chương:\s*(.+)(?:\n|$)/i,
+    );
+
+    if (titleMatch) {
+      const chapterTitle = titleMatch[1].trim();
+
+      // title = `Chương ${chapterNumber}: ${chapterTitle}`;
+
+      // [MỚI] Xóa dòng tên chương khỏi nội dung.
+      chapterContent = chapterContent
+        .slice(titleMatch[0].length)
+        .trim();
+    }
 
     return {
       title,
-      slug: createSlug(title),
+
+      // [GIỮ] Slug ổn định theo số chương.
+      slug: createSlug(`chuong-${chapterNumber}`),
+
       order: index + 1,
+
+      // [GIỮ] Chuyển nội dung sang HTML.
       content: contentToHtml(chapterContent),
     };
   });
 }
+
 
 async function importBook() {
   console.log("Đang đọc file TXT...");

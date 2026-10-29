@@ -187,7 +187,7 @@ export default async function BookDetailPage({
     px-4 py-3
     text-[18px] font-bold text-slate-900
     shadow-sm
-    md:text-2xl
+    md:text-[20px]
   "
             >
               Danh sách chương ({chapters.length} chương)

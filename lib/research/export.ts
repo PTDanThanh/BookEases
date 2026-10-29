@@ -18,12 +18,16 @@ export interface ResearchExportRow {
   endedAt?: Date | null;
   events?: unknown[];
   errorEvents?: unknown[];
+
   usabilityResponse?: {
     scale: string;
     answers: number[];
     score: number;
     submittedAt: Date;
     trigger?: "reading" | "favorites" | "active_2m";
+
+    // [MỚI] Nhóm tuổi, không dùng để tính SUS.
+    ageGroup?: string | null;
   } | null;
 }
 
@@ -52,14 +56,35 @@ export const HEADERS = [
   "Usability Trigger",
   "Error Events JSON",
   "Events JSON",
+
+  // [MỚI] Cột thứ 25.
+  "Age Group",
 ];
+
+// [MỚI] Chuyển mã nhóm tuổi thành nội dung dễ đọc.
+function formatAgeGroup(value: string | null | undefined): string {
+  switch (value) {
+    case "under18":
+      return "Dưới 18 tuổi";
+    case "18-24":
+      return "18–24 tuổi";
+    case "25-34":
+      return "25–34 tuổi";
+    case "35-44":
+      return "35–44 tuổi";
+    case "45+":
+      return "Từ 45 tuổi trở lên";
+    default:
+      return "Chưa có dữ liệu";
+  }
+}
 
 export function sanitizeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return "";
 
   let stringValue = String(value);
 
-  // Chống CSV formula injection
+  // [GIỮ] Chống CSV formula injection.
   if (/^[=+\-@\t\r]/.test(stringValue)) {
     stringValue = `'${stringValue}`;
   }
@@ -86,9 +111,9 @@ export function buildResearchRows(
     const completionSeconds =
       attempt.status === "success" && start && end
         ? Math.max(
-            0,
-            (end.getTime() - start.getTime()) / 1000
-          )
+          0,
+          (end.getTime() - start.getTime()) / 1000
+        )
         : "";
 
     return [
@@ -107,8 +132,8 @@ export function buildResearchRows(
       attempt.status,
       attempt.eventCount ?? attempt.events?.length ?? 0,
       attempt.errorCount ??
-        attempt.errorEvents?.length ??
-        0,
+      attempt.errorEvents?.length ??
+      0,
       attempt.assisted == null
         ? ""
         : attempt.assisted
@@ -120,18 +145,23 @@ export function buildResearchRows(
       attempt.usabilityResponse?.scale,
       attempt.usabilityResponse
         ? JSON.stringify(
-            attempt.usabilityResponse.answers
-          )
+          attempt.usabilityResponse.answers
+        )
         : "",
       attempt.usabilityResponse?.score,
       attempt.usabilityResponse?.submittedAt
         ? new Date(
-            attempt.usabilityResponse.submittedAt
-          ).toISOString()
+          attempt.usabilityResponse.submittedAt
+        ).toISOString()
         : undefined,
       attempt.usabilityResponse?.trigger,
       JSON.stringify(attempt.errorEvents ?? []),
       JSON.stringify(attempt.events ?? []),
+
+      // [MỚI] Câu hỏi độ tuổi, không tính vào SUS.
+      formatAgeGroup(
+        attempt.usabilityResponse?.ageGroup
+      ),
     ];
   });
 }

@@ -66,6 +66,8 @@ export interface TaskRecord extends MetricAttempt {
         score: number;
         submittedAt: Date;
         trigger?: "reading" | "favorites" | "active_2m";
+        // [MỚI] Nhóm tuổi, không tham gia tính điểm SUS.
+        ageGroup?: "under18" | "18-24" | "25-34" | "35-44" | "45+" | null;
     } | null;
     tokenHash: string;
     taxonomyVersion: string;
@@ -145,27 +147,75 @@ const researchEventSchema = new Schema<ResearchEvent>(
     },
     { _id: false },
 );
+
 const usabilityResponseSchema = new Schema(
     {
-        scale: { type: String, enum: ["SUS"], required: true },
+        scale: {
+            type: String,
+            enum: ["SUS"],
+            required: true,
+        },
+
+        // [GIỮ] Đúng 10 câu SUS, mỗi câu từ 1 đến 5.
         answers: {
-            type: [{ type: Number, min: 1, max: 5 }],
+            type: [
+                {
+                    type: Number,
+                    min: 1,
+                    max: 5,
+                },
+            ],
             required: true,
             validate: {
-                validator: (answers: number[]) => answers.length === 10,
-                message: "SUS responses must contain exactly 10 answers.",
+                validator: (answers: number[]) =>
+                    answers.length === 10,
+                message:
+                    "SUS responses must contain exactly 10 answers.",
             },
         },
-        score: { type: Number, min: 0, max: 100, required: true },
-        submittedAt: { type: Date, required: true },
-        trigger: {
-            type: String,
-            enum: ["reading", "favorites", "active_2m"],
+
+        // [GIỮ] Điểm SUS từ 0 đến 100.
+        score: {
+            type: Number,
+            min: 0,
+            max: 100,
             required: true,
         },
+
+        submittedAt: {
+            type: Date,
+            required: true,
+        },
+
+        trigger: {
+            type: String,
+            enum: [
+                "reading",
+                "favorites",
+                "active_2m",
+            ],
+            required: true,
+        },
+
+        // [MỚI] Lưu câu trả lời độ tuổi.
+        // Không sử dụng trường này trong công thức SUS.
+        ageGroup: {
+            type: String,
+            enum: [
+                "under18",
+                "18-24",
+                "25-34",
+                "35-44",
+                "45+",
+            ],
+            default: null,
+        },
     },
-    { _id: false },
+    {
+        _id: false,
+    },
 );
+
 const schema = new Schema<TaskRecord>({
     studyId: { type: String, required: true, index: true },
     // [MỚI] Lưu ID tài khoản liên kết với lượt nghiên cứu

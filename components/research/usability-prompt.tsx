@@ -14,7 +14,10 @@ import {
     type PendingUsabilitySurvey,
 } from "@/lib/research/usability-pending";
 import { useAuth } from "@/hooks/use-auth";
-import { UsabilitySurvey } from "./usability-survey";
+import {
+    UsabilitySurvey,
+    type SurveyPayload,
+} from "./usability-survey";
 
 const MOBILE_BREAKPOINT = "(min-width: 640px)";
 const MOBILE_NOTE_DURATION = 10_000;
@@ -211,32 +214,90 @@ export function UsabilityPrompt() {
         return () => window.removeEventListener("resize", update);
     }, [position !== null, isDesktop, clampPosition]);
 
-    async function submit(answers: number[]) {
+
+    async function submit({
+        ageGroup,
+        answers,
+    }: SurveyPayload) {
         if (!pending || saving) return;
+
+        // [MỚI] Kiểm tra nhóm tuổi trước khi gửi.
+        if (
+            !["18-24", "25-34", "35-44", "45+"].includes(ageGroup)
+        ) {
+            throw new Error("Nhóm tuổi không hợp lệ.");
+        }
+
+        // [GIỮ] Chỉ sử dụng 10 câu SUS để tính điểm.
+        if (
+            answers.length !== 10 ||
+            answers.some(
+                (answer) =>
+                    !Number.isInteger(answer) ||
+                    answer < 1 ||
+                    answer > 5
+            )
+        ) {
+            throw new Error("Câu trả lời SUS không hợp lệ.");
+        }
+
         setSaving(true);
+
         try {
-            const { data } = await rawApi.post<{ accepted: boolean }>(
+            const { data } = await rawApi.post<{
+                accepted: boolean;
+            }>(
                 "/research/usability",
                 {
+                    // [GIỮ] Capability xác nhận lượt khảo sát.
                     capability: pending.capability,
+
+                    // [GIỮ] Mảng đúng 10 câu SUS.
                     answers,
+
+                    // [MỚI] Nhóm tuổi để lưu và xuất Excel.
+                    ageGroup,
+
+                    // [GIỮ] Trigger thực tế của người tham gia.
                     trigger: pending.trigger ?? "active_2m",
                 },
             );
-            if (!data.accepted) throw new Error("Server did not accept the usability response.");
+
+            if (!data.accepted) {
+                throw new Error(
+                    "Server did not accept the usability response."
+                );
+            }
+
+            // [GIỮ] Xóa khảo sát chờ sau khi gửi thành công.
             clearPendingUsabilitySurvey();
+
             pendingRef.current = null;
             setPending(null);
             setOpen(false);
+
+            // [GIỮ] Hiển thị thông báo cảm ơn.
             setThankYou(true);
-            window.setTimeout(() => setThankYou(false), 5000);
+
+            window.setTimeout(
+                () => setThankYou(false),
+                5000
+            );
         } catch (error) {
-            if (axios.isAxiosError(error)) throw error;
-            throw new Error("Chưa xác nhận được phản hồi khảo sát. Vui lòng thử lại.");
+            if (axios.isAxiosError(error)) {
+                throw error;
+            }
+
+            throw new Error(
+                error instanceof Error
+                    ? error.message
+                    : "Chưa xác nhận được phản hồi khảo sát. Vui lòng thử lại."
+            );
         } finally {
             setSaving(false);
         }
     }
+
 
     function saveAnswers(answers: number[]) {
         const current = pendingRef.current;
@@ -355,6 +416,7 @@ export function UsabilityPrompt() {
                         </button>
                     </div>
                     <div className="p-3">
+
                         <UsabilitySurvey
                             uiVersion={pending!.uiVersion}
                             busy={saving}
@@ -363,6 +425,7 @@ export function UsabilityPrompt() {
                             onSubmit={submit}
                             presentation="floating"
                         />
+
                     </div>
                 </div>
             ) : showToast ? (
@@ -392,7 +455,7 @@ export function UsabilityPrompt() {
                         </div>
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3">
-                        <span className="text-xs text-slate-500">Khảo sát gồm 10 câu hỏi</span>
+                        <span className="text-xs text-slate-500">Khảo sát gồm 11 câu hỏi</span>
                         <div className="flex shrink-0 items-center gap-2">
                             {/* <button
                                 type="button"
