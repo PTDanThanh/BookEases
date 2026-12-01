@@ -34,13 +34,14 @@ export async function buildResearchExcel(
     );
   }
 
-  // [GIỮ] Định dạng cột.
+  // [SỬA] Xác định độ rộng theo tên cột thay vì vị trí cố định.
   worksheet.columns.forEach((column, index) => {
-    // Hai cột JSON cần rộng hơn.
-    column.width =
-      index === 22 || index === 23 ? 50 : 24;
+    const header = HEADERS[index] ?? "";
 
-    // Giữ nguyên ID và dữ liệu dạng chuỗi.
+    // Các cột JSON được mở rộng.
+    column.width = header.includes("JSON") ? 50 : 24;
+
+    // Giữ nguyên định dạng chuỗi để bảo toàn ID.
     column.numFmt = "@";
   });
 

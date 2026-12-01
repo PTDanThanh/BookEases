@@ -13,6 +13,10 @@ export const RESEARCH_EVENT_TYPES = [
     "retry_action",
     "moderator_help",
     "usability_response",
+    // [THÊM] Sự kiện hỗ trợ chủ động.
+    "hint_trigger",
+    "hint_shown",
+    "hint_used",
 ] as const;
 
 export type ResearchEventType =
@@ -36,6 +40,9 @@ export interface ResearchEvent {
 
     // Chỉ lưu tên trường, không lưu giá trị người dùng nhập.
     field?: "fullName" | "email" | "password" | "confirmPassword" | null;
+    // [THÊM] Thông tin gợi ý hỗ trợ.
+    hintId?: string | null;
+    hintTrigger?: string | null;
 }
 export interface TaskRecord extends MetricAttempt {
     studyId: string;
@@ -142,6 +149,21 @@ const researchEventSchema = new Schema<ResearchEvent>(
                 "confirmPassword",
 
             ],
+            default: null,
+        },
+        // [THÊM] Mã định danh của gợi ý
+        hintId: {
+            type: String,
+            trim: true,
+            maxlength: 100,
+            default: null,
+        },
+
+        // [THÊM] Điều kiện kích hoạt gợi ý
+        hintTrigger: {
+            type: String,
+            trim: true,
+            maxlength: 100,
             default: null,
         },
     },

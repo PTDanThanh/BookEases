@@ -3,6 +3,8 @@ export interface ResearchExportRow {
   _id: { toString(): string } | string;
   researchSessionId?: string | null;
   participantId: string;
+  userId?: string | null;
+  participantName?: string | null;
   taskId?: string | null;
   task: string;
   studyId: string;
@@ -14,6 +16,7 @@ export interface ResearchExportRow {
   eventCount?: number;
   errorCount?: number;
   assisted?: boolean | null;
+  consentedAt?: Date | null;
   startedAt?: Date | null;
   endedAt?: Date | null;
   events?: unknown[];
@@ -26,15 +29,18 @@ export interface ResearchExportRow {
     submittedAt: Date;
     trigger?: "reading" | "favorites" | "active_2m";
 
-    // [MỚI] Nhóm tuổi, không dùng để tính SUS.
+    // [GIỮ] Nhóm tuổi, không dùng để tính SUS.
     ageGroup?: string | null;
   } | null;
 }
 
+// [GIỮ] Toàn bộ 26 cột hiện tại.
+// [THÊM] 7 cột thống kê sự kiện ở cuối.
 export const HEADERS = [
   "Attempt ID",
   "Research Session ID",
   "Participant ID",
+  "Participant Name",
   "Task ID",
   "Task",
   "Study ID",
@@ -43,6 +49,7 @@ export const HEADERS = [
   "Order Group",
   "Task Set",
   "Status",
+  "Consented At",
   "Event Count",
   "Error Count",
   "Assisted",
@@ -56,13 +63,22 @@ export const HEADERS = [
   "Usability Trigger",
   "Error Events JSON",
   "Events JSON",
-
-  // [MỚI] Cột thứ 25.
   "Age Group",
+
+  // [THÊM] Các chỉ số phục vụ nghiên cứu HCI.
+  "Hint Trigger Count",
+  "Hint Shown Count",
+  "Hint Used Count",
+  "Wrong Action Count",
+  "Validation Failed Count",
+  "Error Recovered Count",
+  "Retry Action Count",
 ];
 
-// [MỚI] Chuyển mã nhóm tuổi thành nội dung dễ đọc.
-function formatAgeGroup(value: string | null | undefined): string {
+// [GIỮ] Chuyển nhóm tuổi thành nội dung dễ đọc.
+function formatAgeGroup(
+  value: string | null | undefined
+): string {
   switch (value) {
     case "under18":
       return "Dưới 18 tuổi";
@@ -79,12 +95,109 @@ function formatAgeGroup(value: string | null | undefined): string {
   }
 }
 
-export function sanitizeCsvCell(value: unknown): string {
-  if (value === null || value === undefined) return "";
+// [THÊM] Lấy loại sự kiện từ JSON.
+// Hỗ trợ cả "type" và "eventType".
+function getEventType(event: unknown): string | null {
+  if (
+    event === null ||
+    typeof event !== "object" ||
+    Array.isArray(event)
+  ) {
+    return null;
+  }
+
+  const record = event as Record<string, unknown>;
+
+  if (typeof record.type === "string") {
+    return record.type;
+  }
+
+  if (typeof record.eventType === "string") {
+    return record.eventType;
+  }
+
+  return null;
+}
+
+// [THÊM] Đếm số sự kiện theo loại.
+// Trả về chuỗi rỗng nếu không có bản ghi phù hợp.
+//
+// Lưu ý:
+// - Trống không có nghĩa là 0.
+// - Hàm chỉ đếm các sự kiện được lưu.
+// - Không tự suy diễn sự kiện từ errorCount.
+function countResearchEvents(
+  events: unknown[] | undefined,
+  eventType: string
+): number | "" {
+  if (!Array.isArray(events)) {
+    return "";
+  }
+
+  const count = events.filter(
+    (event) => getEventType(event) === eventType
+  ).length;
+
+  return count > 0 ? count : "";
+}
+
+// [THÊM] Tạo thống kê từ Events JSON.
+//
+// Không cộng Events JSON và Error Events JSON
+// vì cùng một sự kiện có thể xuất hiện ở cả hai.
+function buildEventMetrics(
+  attempt: ResearchExportRow
+) {
+  const events = attempt.events;
+
+  return {
+    hintTriggerCount: countResearchEvents(
+      events,
+      "hint_trigger"
+    ),
+
+    hintShownCount: countResearchEvents(
+      events,
+      "hint_shown"
+    ),
+
+    hintUsedCount: countResearchEvents(
+      events,
+      "hint_used"
+    ),
+
+    wrongActionCount: countResearchEvents(
+      events,
+      "wrong_action"
+    ),
+
+    validationFailedCount: countResearchEvents(
+      events,
+      "validation_failed"
+    ),
+
+    errorRecoveredCount: countResearchEvents(
+      events,
+      "error_recovered"
+    ),
+
+    retryActionCount: countResearchEvents(
+      events,
+      "retry_action"
+    ),
+  };
+}
+
+// [GIỮ] Chống CSV Formula Injection.
+export function sanitizeCsvCell(
+  value: unknown
+): string {
+  if (value === null || value === undefined) {
+    return "";
+  }
 
   let stringValue = String(value);
 
-  // [GIỮ] Chống CSV formula injection.
   if (/^[=+\-@\t\r]/.test(stringValue)) {
     stringValue = `'${stringValue}`;
   }
@@ -96,6 +209,7 @@ export function sanitizeCsvCell(value: unknown): string {
   return stringValue;
 }
 
+// [SỬA] Bổ sung các chỉ số sự kiện vào cuối mỗi dòng.
 export function buildResearchRows(
   attempts: ResearchExportRow[]
 ): unknown[][] {
@@ -108,20 +222,26 @@ export function buildResearchRows(
       ? new Date(attempt.endedAt)
       : null;
 
+    // [GIỮ] Chỉ tính thời gian hoàn thành thành công.
     const completionSeconds =
       attempt.status === "success" && start && end
         ? Math.max(
-          0,
-          (end.getTime() - start.getTime()) / 1000
-        )
+            0,
+            (end.getTime() - start.getTime()) / 1000
+          )
         : "";
+
+    // [THÊM] Thống kê sự kiện của tác vụ.
+    const metrics = buildEventMetrics(attempt);
 
     return [
       typeof attempt._id === "string"
         ? attempt._id
         : attempt._id.toString(),
+
       attempt.researchSessionId,
       attempt.participantId,
+      attempt.participantName,
       attempt.taskId,
       attempt.task,
       attempt.studyId,
@@ -130,42 +250,67 @@ export function buildResearchRows(
       attempt.orderGroup,
       attempt.taskSet,
       attempt.status,
-      attempt.eventCount ?? attempt.events?.length ?? 0,
+      attempt.consentedAt
+        ? new Date(attempt.consentedAt).toISOString()
+        : "",
+
+      attempt.eventCount ??
+        attempt.events?.length ??
+        0,
+
       attempt.errorCount ??
-      attempt.errorEvents?.length ??
-      0,
+        attempt.errorEvents?.length ??
+        0,
+
       attempt.assisted == null
         ? ""
         : attempt.assisted
           ? "Yes"
           : "No",
+
       start?.toISOString(),
       end?.toISOString(),
       completionSeconds,
+
       attempt.usabilityResponse?.scale,
+
       attempt.usabilityResponse
         ? JSON.stringify(
-          attempt.usabilityResponse.answers
-        )
+            attempt.usabilityResponse.answers
+          )
         : "",
+
       attempt.usabilityResponse?.score,
+
       attempt.usabilityResponse?.submittedAt
         ? new Date(
-          attempt.usabilityResponse.submittedAt
-        ).toISOString()
+            attempt.usabilityResponse.submittedAt
+          ).toISOString()
         : undefined,
+
       attempt.usabilityResponse?.trigger,
+
       JSON.stringify(attempt.errorEvents ?? []),
       JSON.stringify(attempt.events ?? []),
 
-      // [MỚI] Câu hỏi độ tuổi, không tính vào SUS.
+      // [GIỮ] Nhóm tuổi.
       formatAgeGroup(
         attempt.usabilityResponse?.ageGroup
       ),
+
+      // [THÊM] 7 chỉ số mới.
+      metrics.hintTriggerCount,
+      metrics.hintShownCount,
+      metrics.hintUsedCount,
+      metrics.wrongActionCount,
+      metrics.validationFailedCount,
+      metrics.errorRecoveredCount,
+      metrics.retryActionCount,
     ];
   });
 }
 
+// [GIỮ] CSV sử dụng chung dữ liệu với Excel.
 export function buildResearchCsv(
   attempts: ResearchExportRow[]
 ): string {

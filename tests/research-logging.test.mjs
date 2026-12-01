@@ -49,6 +49,7 @@ describe("Research logs and export", () => {
       orderGroup: "V1_FIRST",
       taskSet: "A",
       status: "success",
+      consentedAt: new Date("2026-10-16T00:59:00.000Z"),
       eventCount: 3,
       errorCount: 1,
       assisted: false,
@@ -84,6 +85,7 @@ describe("Research logs and export", () => {
     assert.equal(exported["Research Session ID"], source.researchSessionId);
     assert.equal(exported["UI Version"], source.uiVersion);
     assert.equal(exported["Task ID"], source.taskId);
+    assert.equal(exported["Consented At"], source.consentedAt.toISOString());
     assert.equal(exported["Started At"], source.startedAt.toISOString());
     assert.equal(exported["Ended At"], source.endedAt.toISOString());
     assert.equal(exported["Completion Time Seconds"], "20");
