@@ -133,6 +133,7 @@ export function summarize(attempts: MetricAttempt[], now = new Date()) {
       (response): response is NonNullable<typeof response> =>
         response !== null &&
         response !== undefined &&
+        response.trigger !== undefined &&
         typeof response.score === "number" &&
         Number.isFinite(response.score) &&
         response.score >= 0 &&

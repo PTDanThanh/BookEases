@@ -22,7 +22,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Authentication configuration
 
-Set `MONGODB_URI` and `AUTH_ACCESS_TOKEN_SECRET` in `.env.local`. The access-token secret must be a private random value of at least 32 bytes; use the same value across all application instances. Access tokens last 15 minutes. Rotating refresh tokens are stored as hashes and expire 30 days after sign-in.
+Set `MONGODB_URI`, `AUTH_ACCESS_TOKEN_SECRET`, and `AUTH_SECRET` in `.env.local`. Both authentication secrets must be separate, private random values of at least 32 bytes and must remain the same across all application instances. For Vercel, add all three values in **Project Settings → Environment Variables** for each deployment target; the app can build without them locally but authentication and database-backed routes will fail at runtime. Access tokens last 15 minutes. Rotating refresh tokens are stored as hashes and expire 30 days after sign-in.
 
 ## Text-to-speech configuration
 

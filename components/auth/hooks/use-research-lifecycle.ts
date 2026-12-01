@@ -40,23 +40,29 @@ interface LifecycleArgs {
 export function useResearchLifecycle(args: LifecycleArgs) {
  const { mode, study, auth, studySession, researchActive, combinedResearchForm,
  consent, consentConfirmed, confirmingConsent, done, ended, activeStudyAttemptId,
- recordBehavior, actionLock, checkingPromise, mounted, firstFocusStartLock,
- fieldRefs, setChecking, setDone, setEnded, setOrdinary, setMessage, setConsent,
- setConsentConfirmed, setConfirmingConsent, setStartingOnFocus, setControlling } = args;
+ recordBehavior, fieldRefs, setChecking, setDone, setEnded, setOrdinary,
+ setMessage, setConsent, setConsentConfirmed, setConfirmingConsent,
+ setStartingOnFocus, setControlling } = args;
+    const actionLockRef = args.actionLock;
+    const checkingPromiseRef = args.checkingPromise;
+    const mountedRef = args.mounted;
+    const firstFocusStartLockRef = args.firstFocusStartLock;
+
     useEffect(() => {
-        mounted.current = true;
+        mountedRef.current = true;
         return () => {
-            mounted.current = false;
+            mountedRef.current = false;
         };
     }, []);
+
     async function synchronize() {
-        if (!study.active || actionLock.current) return;
-        if (checkingPromise.current) return checkingPromise.current;
+        if (!study.active || actionLockRef.current) return;
+        if (checkingPromiseRef.current) return checkingPromiseRef.current;
         const run = async () => {
             setChecking(true);
             try {
                 const result = await study.check();
-                if (!mounted.current || !result) return;
+                if (!mountedRef.current || !result) return;
                 const terminalState = getTerminalParticipationState(result.status);
                 if (terminalState.done) {
                     setDone(true);
@@ -83,22 +89,22 @@ export function useResearchLifecycle(args: LifecycleArgs) {
                     }
                 }
             } catch {
-                if (mounted.current) {
+                if (mountedRef.current) {
                     setMessage(
                         "Chưa kiểm tra được kết quả. Vui lòng giữ trang và thử lại.",
                     );
                 }
             } finally {
-                if (mounted.current) setChecking(false);
+                if (mountedRef.current) setChecking(false);
             }
         };
         const promise = run();
-        checkingPromise.current = promise;
+        checkingPromiseRef.current = promise;
         try {
             await promise;
         } finally {
-            if (checkingPromise.current === promise) {
-                checkingPromise.current = null;
+            if (checkingPromiseRef.current === promise) {
+                checkingPromiseRef.current = null;
             }
         }
     }
@@ -106,7 +112,7 @@ export function useResearchLifecycle(args: LifecycleArgs) {
     const pollRef = useRef<() => void>(() => { });
     useEffect(() => {
         pollRef.current = () => {
-            if (!study.active || actionLock.current) return;
+            if (!study.active || actionLockRef.current) return;
             const expired =
                 Date.now() >= new Date(study.active.deadlineAt).getTime();
             // Không kiểm tra liên tục khi người dùng đang nhập bình thường.
@@ -141,7 +147,7 @@ export function useResearchLifecycle(args: LifecycleArgs) {
     // [MỚI] Ghi nhận đồng ý trên server, sau đó cập nhật StudyProvider.
     async function confirmResearchConsent() {
         if (!studySession || confirmingConsent || consentConfirmed ||
-            actionLock.current || studySession.finished) return;
+            actionLockRef.current || studySession.finished) return;
         setConfirmingConsent(true);
         setMessage("");
         try {
@@ -170,8 +176,8 @@ export function useResearchLifecycle(args: LifecycleArgs) {
     // [SỬA] Bắt đầu lượt Login/Register khi focus ô nhập đầu tiên sau khi đồng ý.
     async function beginStudyOnFirstFocus(field: keyof Values) {
         if (!combinedResearchForm || !consentConfirmed || !studySession?.consented ||
-            study.active || !study.ready || study.busy || firstFocusStartLock.current || actionLock.current || checkingPromise.current) return;
-        firstFocusStartLock.current = true;
+            study.active || !study.ready || study.busy || firstFocusStartLockRef.current || actionLockRef.current || checkingPromiseRef.current) return;
+        firstFocusStartLockRef.current = true;
         setStartingOnFocus(true);
         setMessage("");
         try {
@@ -186,7 +192,7 @@ export function useResearchLifecycle(args: LifecycleArgs) {
         } catch {
             setMessage("Không thể bắt đầu lượt nghiên cứu. Vui lòng thử lại.");
         } finally {
-            firstFocusStartLock.current = false;
+            firstFocusStartLockRef.current = false;
             setStartingOnFocus(false);
         }
     }
@@ -194,12 +200,12 @@ export function useResearchLifecycle(args: LifecycleArgs) {
         if (
             !consent ||
             !study.enabled ||
-            actionLock.current ||
-            checkingPromise.current
+            actionLockRef.current ||
+            checkingPromiseRef.current
         ) {
             return;
         }
-        actionLock.current = true;
+        actionLockRef.current = true;
         setControlling(true);
         setMessage("");
         try {
@@ -207,19 +213,19 @@ export function useResearchLifecycle(args: LifecycleArgs) {
         } catch {
             setMessage("Chưa kết nối được. Bạn vui lòng thử lại.");
         } finally {
-            actionLock.current = false;
+            actionLockRef.current = false;
             setControlling(false);
         }
     }
     async function stopStudy() {
         if (
-            actionLock.current ||
-            checkingPromise.current ||
+            actionLockRef.current ||
+            checkingPromiseRef.current ||
             !researchActive
         ) {
             return;
         }
-        actionLock.current = true;
+        actionLockRef.current = true;
         setControlling(true);
         try {
             await study.abandon();
@@ -228,7 +234,7 @@ export function useResearchLifecycle(args: LifecycleArgs) {
                 "Chưa xác nhận được việc dừng. Vui lòng giữ trang và thử lại.",
             );
         } finally {
-            actionLock.current = false;
+            actionLockRef.current = false;
             setControlling(false);
         }
         await synchronize();
